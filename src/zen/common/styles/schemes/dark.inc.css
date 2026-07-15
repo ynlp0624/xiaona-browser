@@ -1,0 +1,17 @@
+% This Source Code Form is subject to the terms of the Mozilla Public
+% License, v. 2.0. If a copy of the MPL was not distributed with this
+% file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+color-scheme: dark;
+--zen-urlbar-outline-offset: -2px;
+--zen-urlbar-filter: blur(40px) saturate(110%) brightness(25%) contrast(100%);
+
+/* Xiaona Browser - 猫羽雫深色主题 */
+--zen-primary-color: #4A90D9;
+--xiaona-color-blue: #4A90D9;
+--xiaona-color-blue-light: #7BB8F0;
+--xiaona-color-blue-dark: #2C5F8A;
+--xiaona-color-bg: #1A2332;
+--xiaona-color-card: #243447;
+--xiaona-color-accent: #F4A7B9;
+--xiaona-color-white: #F0F4F8;

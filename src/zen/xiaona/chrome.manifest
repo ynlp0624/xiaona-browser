@@ -1,0 +1,8 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Xiaona Browser chrome manifest
+content xiaona chrome/content/xiaona/
+skin xiaona classic/1.0 chrome/skin/xiaona/
+locale xiaona zh-CN chrome/locale/zh-CN/xiaona/

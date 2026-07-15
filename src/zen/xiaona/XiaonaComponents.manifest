@@ -1,0 +1,14 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Xiaona Browser Components Manifest
+# 注册小雫专属模块到 XPCOM/ESModule 系统
+
+# XiaonaSDK - 后台通信 SDK
+resource xiaona resource:///modules/zen/xiaona/
+
+# 小雫模块全局可用符号
+ contracted-binding @mozilla.org/xiaona/sdk;1
+ contracted-binding @mozilla.org/xiaona/auth;1
+ contracted-binding @mozilla.org/xiaona/update;1
