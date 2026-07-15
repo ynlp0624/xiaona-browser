@@ -80,24 +80,46 @@ jobs:
           ls -la src/zen/xiaona/
           echo "✅ Xiaona branding verified"
 
-      - name: Disable sharp in surfer
+      - name: Disable sharp completely
         run: |
-          echo "🔧 Patching surfer to skip sharp..."
-          # 找到并 patch surfer 的 branding-patch.js，跳过 sharp 加载
-          BRANDING_JS=$(find node_modules/@zen-browser/surfer -name "branding-patch.js" 2>/dev/null | head -1)
-          if [ -n "$BRANDING_JS" ]; then
-            echo "Found: $BRANDING_JS"
-            # 替换 sharp 的 require 为 mock
-            sed -i "s/const sharp = require('sharp')/const sharp = function(){return{resize:()=>Promise.resolve(),metadata:()=>Promise.resolve({})}};/" "$BRANDING_JS"
-            echo "✅ surfer branding-patch patched"
+          echo "🔧 Removing sharp and replacing with mock..."
+          # 找到 sharp 目录
+          SHARP_DIR=$(find node_modules/sharp -maxdepth 0 -type d 2>/dev/null | head -1)
+          if [ -n "$SHARP_DIR" ]; then
+            echo "Found sharp at: $SHARP_DIR"
+            # 备份
+            mv "$SHARP_DIR" "${SHARP_DIR}.bak"
+            # 创建 mock 目录
+            mkdir -p "$SHARP_DIR/lib"
+            # 写入 mock package.json
+            cat > "$SHARP_DIR/package.json" << 'PKGJSON'
+          {
+            "name": "sharp",
+            "version": "0.32.6-mock",
+            "main": "lib/sharp.js",
+            "license": "Apache-2.0"
+          }
+          PKGJSON
+            # 写入 mock sharp.js
+            cat > "$SHARP_DIR/lib/sharp.js" << 'SHARPMOCK'
+          module.exports = function() {
+            let s = function() { return s; };
+            s.resize = () => Promise.resolve(s);
+            s.toFile = () => Promise.resolve();
+            s.metadata = () => Promise.resolve({ width: 0, height: 0, format: 'png' });
+            s.png = () => Promise.resolve(s);
+            s.jpeg = () => Promise.resolve(s);
+            s.toBuffer = () => Promise.resolve(Buffer.from([]));
+            s.clone = () => Promise.resolve(s);
+            return s;
+          };
+          module.exports.cache = () => {};
+          module.exports.concurrency = () => {};
+          module.exports.simd = () => {};
+          SHARPMOCK
+            echo "✅ sharp fully mocked"
           else
-            echo "⚠️ branding-patch.js not found"
-          fi
-          # 同时也直接 patch sharp.js 本身
-          SHARP_JS=$(find node_modules/sharp -name "sharp.js" 2>/dev/null | head -1)
-          if [ -n "$SHARP_JS" ]; then
-            echo "Patching: $SHARP_JS"
-            sed -i 's|require.*build/Release.*native.*|{}/** MOCKED **/|' "$SHARP_JS" 2>/dev/null || true
+            echo "⚠️ sharp not found"
           fi
 
       - name: Load Surfer CI setup
