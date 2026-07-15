@@ -22,7 +22,7 @@ permissions:
 jobs:
   windows-build:
     name: Build Xiaona Windows - ${{ matrix.arch }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     env:
       SCCACHE_GHA_ENABLED: "true"
       CARGO_TERM_COLOR: always
@@ -39,7 +39,7 @@ jobs:
           submodules: recursive
 
       - name: Setup Node.js
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
 
@@ -84,10 +84,10 @@ jobs:
         env:
           SEGMENT_DOWNLOAD_TIMEOUT_MINS: 5
         id: cache-win-cross
-        uses: useblacksmith/cache@v5
+        uses: actions/cache@v4
         with:
           path: ${HOME}/win-cross
-          key: win-cross
+          key: win-cross-${{ runner.os }}-${{ hashFiles('.rust-toolchain') }}
 
       - name: Setup cross-compilation for Windows
         if: steps.cache-win-cross.outputs.cache-hit != 'true'
