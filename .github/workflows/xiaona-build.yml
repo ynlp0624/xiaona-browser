@@ -82,8 +82,16 @@ jobs:
 
       - name: Mock sharp for CI
         run: |
-          echo "🔧 Mocking sharp to skip native module dependency..."
-          python3 .github/scripts/mock_sharp.py
+          echo "🔧 Disabling sharp native module..."
+          SHARP_JS=$(find node_modules/sharp/lib -name "sharp.js" 2>/dev/null | head -1)
+          if [ -n "$SHARP_JS" ]; then
+            echo "Found: $SHARP_JS"
+            mv "$SHARP_JS" "${SHARP_JS}.bak"
+            echo "module.exports = function() { return { resize: () => Promise.resolve(), metadata: () => Promise.resolve({}) }; };" > "$SHARP_JS"
+            echo "✅ sharp disabled"
+          else
+            echo "⚠️ sharp.js not found, skipping"
+          fi
 
       - name: Load Surfer CI setup
         run: npm run surfer -- ci --brand ${{ inputs.release-type }} --display-version ${{ inputs.build-version }}
