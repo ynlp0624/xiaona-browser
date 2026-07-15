@@ -80,6 +80,11 @@ jobs:
           ls -la src/zen/xiaona/
           echo "✅ Xiaona branding verified"
 
+      - name: Mock sharp for CI
+        run: |
+          echo "🔧 Mocking sharp to skip native module dependency..."
+          python3 .github/scripts/mock_sharp.py
+
       - name: Load Surfer CI setup
         run: npm run surfer -- ci --brand ${{ inputs.release-type }} --display-version ${{ inputs.build-version }}
 
