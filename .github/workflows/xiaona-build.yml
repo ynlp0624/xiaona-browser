@@ -89,6 +89,22 @@ jobs:
           path: ${HOME}/win-cross
           key: win-cross-${{ runner.os }}-${{ hashFiles('.rust-toolchain') }}
 
+      - name: Free up disk space
+        run: |
+          echo "=== 清理磁盘空间 ==="
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          docker system prune -af 2>/dev/null || true
+          echo "=== 清理后磁盘使用 ==="
+          df -h /
+
       - name: Setup cross-compilation for Windows
         if: steps.cache-win-cross.outputs.cache-hit != 'true'
         run: |
@@ -107,12 +123,24 @@ jobs:
             openssh-client p7zip-full pkg-config procps \
             python3-requests python3-toml scons subversion \
             tar unzip uuid uuid-dev wget zip zlib1g-dev aria2
+          echo "=== 安装后磁盘 ==="
+          df -h /
           echo "Setup wine..."
           aria2c "https://firefox-ci-tc.services.mozilla.com/api/queue/v1/task/dQz_aHy8Rl-Lt0xf2WlrMw/artifacts/public/build/wine.tar.zst" -o wine.tar.zst
           tar --zstd -xf wine.tar.zst -C ~/win-cross
-          rm wine.tar.zst
-          echo "Setup Visual Studio..."
+          rm -f wine.tar.zst
+          echo "=== Wine 解压后磁盘 ==="
+          df -h /
+          echo "Setup Visual Studio (minimal)..."
           ./mach python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml ~/win-cross/vs2026
+          echo "=== VS 解压后磁盘 ==="
+          df -h /
+          echo "=== 清理 VS 安装包释放空间 ==="
+          rm -rf ~/win-cross/vs2026/.packages 2>/dev/null || true
+          find ~/win-cross/vs2026 -name "*.vsix" -delete 2>/dev/null || true
+          find ~/win-cross/vs2026 -name "*.cab" -delete 2>/dev/null || true
+          echo "=== 清理后磁盘 ==="
+          df -h /
 
       - name: Import
         env:
@@ -176,6 +204,12 @@ jobs:
           mv ./dist/zen.installer.exe ./xiaona.installer.exe 2>/dev/null || true
           ls ./dist
           ls .
+
+      - name: Free disk before upload
+        run: |
+          echo "=== 清理编译中间产物 ==="
+          rm -rf engine/obj-${{ matrix.arch }}-pc-windows-msvc/_tests 2>/dev/null || true
+          df -h /
 
       - name: Upload Installer
         uses: actions/upload-artifact@v4
